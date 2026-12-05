@@ -291,11 +291,11 @@
       coords.forEach(point => {
         const selectionKey="point:"+item.tag+":"+key+":"+point.date;
         const selected=!!pinned && pinned.key===selectionKey;
-        if (selected) {
-          pinnedStillVisible = true;
-          make("circle",{cx:point.x,cy:point.y,r:5.5,fill:"#0d1427",stroke:item.color,
-            "stroke-width":3,class:"daily-history-selected-node"});
-        }
+        if (selected) pinnedStillVisible = true;
+        make("circle",{cx:point.x,cy:point.y,r:selected?5.5:3.8,
+          fill:selected?"#0d1427":item.color,stroke:item.color,
+          "stroke-width":selected?3:1.5,
+          class:"daily-history-node"+(selected?" daily-history-selected-node":"")});
         const hit=make("circle",{cx:point.x,cy:point.y,r:9,fill:"transparent","pointer-events":"all",class:"daily-history-hit"});
         bindInteractive(hit,{key:selectionKey,type:"point",tag:item.tag,name:item.name,color:item.color,
           date:point.date,value:point.value});
