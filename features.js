@@ -113,6 +113,9 @@
       item.append(button, remove);
       root.append(item);
     });
+    document.dispatchEvent(new CustomEvent("brawl:saved-profiles-changed", {
+      detail: {profiles: saved.map(profile => ({...profile}))}
+    }));
   }
 
   function updateSaveButton() {
