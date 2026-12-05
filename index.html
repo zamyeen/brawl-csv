@@ -154,17 +154,30 @@
             <label for="dailyHistoryBrawler">SHOW TROPHIES FOR</label>
             <select id="dailyHistoryBrawler"><option value="total">Account total</option></select>
           </div>
-          <fieldset class="daily-history-overlay">
-            <legend>OVERLAY PROFILES</legend>
-            <div id="dailyHistoryProfiles" class="daily-history-profile-list"></div>
-          </fieldset>
+          <div class="daily-history-profile-control">
+            <span class="daily-history-control-label">COMPARE PROFILES</span>
+            <details id="dailyHistoryProfilePicker" class="daily-history-profile-picker">
+              <summary id="dailyHistoryProfileSummary">Profile · current</summary>
+              <div id="dailyHistoryProfiles" class="daily-history-profile-menu"></div>
+            </details>
+          </div>
         </div>
         <p id="dailyHistoryStatus" class="feature-muted" role="status">Load an account to view its daily history.</p>
         <div id="dailyHistoryChartWrap" class="daily-history-chart-wrap">
           <svg id="dailyHistoryChart" class="resource-history-chart" viewBox="0 0 760 265" role="img" aria-label="Daily account or brawler trophies over time"></svg>
           <div id="dailyHistoryTooltip" class="daily-history-tooltip" role="tooltip" hidden></div>
         </div>
-        <p class="feature-muted">Hover a daily point for its exact trophy count. Hover the line between two daily snapshots for the signed trophy change over that interval.</p>
+        <p class="feature-muted">Hover a line segment for the trophy change. Exact daily snapshots remain hoverable without drawing a marker at every point. Click either to pin its details below.</p>
+        <div id="dailyHistorySelected" class="daily-history-selected" hidden>
+          <span id="dailyHistorySelectedSwatch" class="daily-history-selected-swatch"></span>
+          <div class="daily-history-selected-copy">
+            <span id="dailyHistorySelectedKind" class="daily-history-selected-kind">Selected interval</span>
+            <strong id="dailyHistorySelectedPrimary">—</strong>
+            <span id="dailyHistorySelectedProfile" class="daily-history-selected-profile"></span>
+            <span id="dailyHistorySelectedSecondary" class="feature-muted"></span>
+          </div>
+          <button id="dailyHistorySelectedClear" class="secondary" type="button">Clear</button>
+        </div>
       </section>
 
       <section class="card trophy-card" aria-labelledby="trophyHistoryTitle">
