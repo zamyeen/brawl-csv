@@ -38,19 +38,49 @@
  .trophy-trend-head .resource-scope { width:100%; }
 }
 
-.daily-history-controls { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-.daily-history-overlay { min-width:min(430px,100%); margin:0; padding:0; border:0; }
-.daily-history-overlay legend { padding:0; margin:0 0 6px; color:var(--muted); font-size:11px; font-weight:800; letter-spacing:.08em; }
-.daily-history-profile-list { display:flex; gap:8px; flex-wrap:wrap; }
-.daily-history-profile-option { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:6px 9px; border:1px solid var(--border); border-radius:999px; background:#0d1427; cursor:pointer; font-size:12px; }
-.daily-history-profile-option input { width:15px; height:15px; margin:0; accent-color:var(--accent-2); }
-.daily-history-profile-swatch { width:9px; height:9px; border-radius:50%; flex:0 0 auto; box-shadow:0 0 0 1px rgba(255,255,255,.2); }
+.daily-history-controls { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:14px; }
+.daily-history-profile-control { width:min(330px,100%); }
+.daily-history-control-label { display:block; margin-bottom:7px; color:var(--muted); font-size:12px; font-weight:700; }
+.daily-history-profile-picker { position:relative; }
+.daily-history-profile-picker > summary { display:flex; align-items:center; justify-content:space-between; min-height:42px; padding:0 12px; border:1px solid var(--border); border-radius:10px; background:#0d1427; color:var(--text); cursor:pointer; user-select:none; font-size:13px; font-weight:750; list-style:none; }
+.daily-history-profile-picker > summary::-webkit-details-marker { display:none; }
+.daily-history-profile-picker > summary::after { content:"▾"; color:var(--muted); font-size:12px; margin-left:12px; }
+.daily-history-profile-picker[open] > summary { border-color:var(--accent-2); box-shadow:0 0 0 3px rgba(107,220,255,.10); }
+.daily-history-profile-picker[open] > summary::after { content:"▴"; }
+.daily-history-profile-menu { position:absolute; z-index:12; top:calc(100% + 6px); right:0; width:min(360px,calc(100vw - 38px)); max-height:340px; overflow:auto; padding:8px; border:1px solid #3c4b69; border-radius:12px; background:#0b1224; box-shadow:0 18px 48px rgba(0,0,0,.42); }
+.daily-history-profile-actions { display:flex; gap:6px; padding:2px 2px 8px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+.daily-history-profile-actions button { height:30px; padding:0 9px; border-radius:8px; font-size:11px; }
+.daily-history-profile-row { display:grid; grid-template-columns:18px 12px minmax(0,1fr); align-items:center; gap:9px; min-height:48px; padding:6px 8px; margin:0; border-radius:8px; cursor:pointer; }
+.daily-history-profile-row:hover { background:rgba(255,255,255,.045); }
+.daily-history-profile-row input { width:16px; height:16px; margin:0; accent-color:var(--accent-2); }
+.daily-history-profile-swatch { width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 1px rgba(255,255,255,.18); }
+.daily-history-profile-copy { min-width:0; display:flex; flex-direction:column; gap:1px; }
+.daily-history-profile-copy strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.daily-history-profile-copy small { color:var(--muted); font-size:10px; }
+.daily-history-profile-empty { padding:10px; font-size:12px; }
 .daily-history-chart-wrap { position:relative; }
-.daily-history-tooltip { position:absolute; z-index:5; max-width:330px; pointer-events:none; padding:8px 10px; border:1px solid #465778; border-radius:8px; background:rgba(7,12,24,.96); color:var(--text); box-shadow:0 8px 28px rgba(0,0,0,.35); font-size:12px; line-height:1.35; white-space:normal; }
+.daily-history-tooltip { position:absolute; z-index:10; max-width:350px; pointer-events:none; padding:8px 10px; border:1px solid #465778; border-radius:8px; background:rgba(7,12,24,.97); color:var(--text); box-shadow:0 8px 28px rgba(0,0,0,.38); font-size:12px; line-height:1.35; white-space:normal; transform-origin:center bottom; }
+.daily-history-tooltip::after { content:""; position:absolute; left:50%; bottom:-5px; width:9px; height:9px; background:rgba(7,12,24,.97); border-right:1px solid #465778; border-bottom:1px solid #465778; transform:translateX(-50%) rotate(45deg); }
 .daily-history-tooltip[hidden] { display:none; }
-#dailyHistoryChart [tabindex="0"]:focus { outline:none; filter:drop-shadow(0 0 3px rgba(107,220,255,.9)); }
+.daily-history-hit { cursor:pointer; }
+.daily-history-series-line { transition:stroke-width .12s ease,opacity .12s ease,filter .12s ease; }
+.daily-history-series-line.is-selected { filter:drop-shadow(0 0 4px rgba(255,255,255,.35)); }
+.daily-history-selected-node { filter:drop-shadow(0 0 4px rgba(255,255,255,.22)); }
+#dailyHistoryChart [tabindex="0"]:focus { outline:none; }
+.daily-history-selected { display:grid; grid-template-columns:10px minmax(0,1fr) auto; align-items:center; gap:12px; margin-top:10px; padding:12px 13px; border:1px solid var(--border); border-radius:12px; background:var(--panel-2); }
+.daily-history-selected[hidden] { display:none; }
+.daily-history-selected-swatch { width:10px; height:36px; border-radius:999px; }
+.daily-history-selected-copy { min-width:0; display:grid; grid-template-columns:auto auto 1fr; align-items:baseline; column-gap:10px; row-gap:3px; }
+.daily-history-selected-kind { grid-column:1 / -1; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.daily-history-selected-copy strong { font-size:18px; font-variant-numeric:tabular-nums; }
+.daily-history-selected-profile { font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.daily-history-selected-copy .feature-muted { grid-column:1 / -1; font-size:11px; }
+.daily-history-selected button { height:32px; padding:0 10px; font-size:11px; }
 @media (max-width:700px) {
  .daily-history-controls { align-items:stretch; }
- .daily-history-controls .resource-scope,.daily-history-overlay { width:100%; min-width:0; }
- .daily-history-profile-option { max-width:100%; }
+ .daily-history-controls .resource-scope,.daily-history-profile-control { width:100%; min-width:0; }
+ .daily-history-profile-menu { left:0; right:auto; width:100%; }
+ .daily-history-selected { grid-template-columns:8px minmax(0,1fr); }
+ .daily-history-selected button { grid-column:2; justify-self:start; }
+ .daily-history-selected-copy { grid-template-columns:1fr; }
 }
