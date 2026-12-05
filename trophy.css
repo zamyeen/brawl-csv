@@ -37,3 +37,20 @@
  .trophy-actions { justify-content:flex-start; }
  .trophy-trend-head .resource-scope { width:100%; }
 }
+
+.daily-history-controls { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.daily-history-overlay { min-width:min(430px,100%); margin:0; padding:0; border:0; }
+.daily-history-overlay legend { padding:0; margin:0 0 6px; color:var(--muted); font-size:11px; font-weight:800; letter-spacing:.08em; }
+.daily-history-profile-list { display:flex; gap:8px; flex-wrap:wrap; }
+.daily-history-profile-option { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:6px 9px; border:1px solid var(--border); border-radius:999px; background:#0d1427; cursor:pointer; font-size:12px; }
+.daily-history-profile-option input { width:15px; height:15px; margin:0; accent-color:var(--accent-2); }
+.daily-history-profile-swatch { width:9px; height:9px; border-radius:50%; flex:0 0 auto; box-shadow:0 0 0 1px rgba(255,255,255,.2); }
+.daily-history-chart-wrap { position:relative; }
+.daily-history-tooltip { position:absolute; z-index:5; max-width:330px; pointer-events:none; padding:8px 10px; border:1px solid #465778; border-radius:8px; background:rgba(7,12,24,.96); color:var(--text); box-shadow:0 8px 28px rgba(0,0,0,.35); font-size:12px; line-height:1.35; white-space:normal; }
+.daily-history-tooltip[hidden] { display:none; }
+#dailyHistoryChart [tabindex="0"]:focus { outline:none; filter:drop-shadow(0 0 3px rgba(107,220,255,.9)); }
+@media (max-width:700px) {
+ .daily-history-controls { align-items:stretch; }
+ .daily-history-controls .resource-scope,.daily-history-overlay { width:100%; min-width:0; }
+ .daily-history-profile-option { max-width:100%; }
+}
