@@ -22,6 +22,8 @@
    const add=(tag,attrs,text)=>make(tag,attrs,text,svg,true);
    const traces=tracks.map((t,i)=>({name:t.name,color:t.color||opts.color||colors[i%colors.length],points:(t.points||[]).filter(p=>Number.isFinite(p.at)&&Number.isFinite(p.value)).sort((a,b)=>a.at-b.at)})).filter(t=>t.points.length);
    if(!traces.length){add("text",{x:380,y:130,"text-anchor":"middle",fill:"#9aa7c2","font-size":14},opts.empty||"No compatible saved snapshots.");return;}
+   const targets=traces.map(t=>({name:t.name,point:t.points.at(-1)})).filter(t=>Number.isFinite(t.point.target));
+   if(targets.length){const summary=make("p",{class:"feature-muted"},targets.map(t=>(traces.length>1?t.name+": ":"")+fmt(t.point.value,unit)+" / "+fmt(t.point.target,unit)+" (latest checkpoint)").join(" · "));root.insertBefore(summary,wrap);}
    const all=traces.flatMap(t=>t.points),minT=Math.min(...all.map(p=>p.at)),maxT=Math.max(...all.map(p=>p.at));
    const lo=Math.min(...all.map(p=>p.value)),hi=Math.max(...all.map(p=>p.value)),pad=Math.max(1,(hi-lo)*.1);
    const min=unit==="%"?0:Math.max(0,lo-pad),max=unit==="%"?100:hi+pad;
