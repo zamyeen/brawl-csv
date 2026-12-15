@@ -328,7 +328,7 @@
               </div>
             </div>
           </div>
-          <p id="resourceChartHint" class="feature-muted">Gold = coins (left scale); blue = power points (right scale). Hover a point for its exact value and date.</p>
+          <p id="resourceChartHint" class="feature-muted">Select a point or edge to inspect the exact value, target and change.</p>
           <div id="resourceHistoryChart"></div>
           <ul id="resourceHistoryList" class="resource-history-list" hidden></ul>
           <details class="dashboard-disclosure" id="resourceStageSection"><summary>Compare resource stages</summary><p class="feature-muted">Choose two dates to see the net change in resources invested and collected upgrades.</p><div class="trophy-stage-selectors"><div><label for="resourceEarlierStage">EARLIER STAGE</label><select id="resourceEarlierStage"></select></div><div><label for="resourceLaterStage">LATER STAGE</label><select id="resourceLaterStage"></select></div></div><div id="resourceStageResults" hidden class="resource-table-wrap"><table class="resource-table"><thead><tr><th>Metric</th><th>Earlier</th><th>Later</th><th>Net change</th></tr></thead><tbody id="resourceStageRows"></tbody></table></div></details>
@@ -674,6 +674,7 @@
     download(`brawl-${cleanTag}.json`, JSON.stringify(rawPlayer, null, 2), "application/json;charset=utf-8");
   }
 
+  document.querySelectorAll(".dashboard-nav a").forEach(link=>link.addEventListener("click",()=>{const target=document.getElementById(link.hash.slice(1));if(target?.tagName==="DETAILS")target.open=true;}));
   $("load").addEventListener("click", loadPlayer);
   $("tag").addEventListener("keydown", e => { if (e.key === "Enter") loadPlayer(); });
   $("filter").addEventListener("input", renderTable);
