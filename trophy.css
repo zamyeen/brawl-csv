@@ -88,14 +88,5 @@
 .dashboard-disclosure { margin:16px 0 0; padding:12px; border:1px solid var(--border); border-radius:12px; }
 .dashboard-disclosure > summary { cursor:pointer; color:var(--text); font-weight:750; }
 .dashboard-disclosure[open] > summary { margin-bottom:12px; }
-.dashboard-nav { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:14px; padding:8px; background:var(--panel); border:1px solid var(--border); border-radius:12px; position:sticky; top:6px; z-index:15; }
-.dashboard-nav a { color:var(--muted); text-decoration:none; padding:7px 9px; font-size:12px; border-radius:6px; }
-.dashboard-nav a:hover,.dashboard-nav a:focus-visible { color:var(--text); background:var(--panel-2); }
-#results [id] { scroll-margin-top:80px; }
-@media(min-width:1250px) {
- main { width:min(1180px,calc(100% - 190px)); margin-left:auto; margin-right:20px; }
- .dashboard-nav { position:fixed; top:85px; left:12px; width:145px; flex-direction:column; max-height:calc(100vh - 100px); overflow:auto; }
- #results [id] { scroll-margin-top:20px; }
-}
 #resourceHistoryChart>div,#compareTrendChart>div { margin:12px 0 20px; }
 .daily-history-chart-wrap { overflow:visible; }
