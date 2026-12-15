@@ -94,10 +94,28 @@
 /* Compact overlay picker; names and colors double as the chart legend. */
 .brawler-overlay-controls { display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:12px 0; }
 .brawler-overlay-controls[hidden] { display:none; }
-.brawler-overlay-controls select,.brawler-overlay-controls input,.brawler-overlay-list-tools input,.brawler-overlay-list-tools select { width:100%;min-width:0; }
+.brawler-overlay-controls>div,.brawler-overlay-list-tools>div { min-width:0; }
+.brawler-overlay-controls { align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); }
+.brawler-overlay-controls select,.brawler-overlay-controls input,.brawler-overlay-list-tools input,.brawler-overlay-list-tools select {
+  display:block;width:100%;min-width:0;max-width:100%;height:42px;
+  padding:0 11px;border:1px solid var(--border);border-radius:10px;
+  background:#0d1427;color:var(--text);font:inherit;outline:none;
+}
+.brawler-overlay-controls select,.brawler-overlay-list-tools select {
+  appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:30px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%239aa7c2' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;background-size:14px;
+  text-overflow:ellipsis;
+}
+.brawler-overlay-controls select:hover:not(:disabled),.brawler-overlay-list-tools select:hover:not(:disabled) { border-color:#465778; }
+.brawler-overlay-controls select:focus,.brawler-overlay-list-tools select:focus {
+  border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(107,220,255,.12);
+}
+.brawler-overlay-controls select:disabled { opacity:.55;cursor:not-allowed; }
+.brawler-overlay-controls select option,.brawler-overlay-list-tools select option { background:#0d1427;color:var(--text); }
 .brawler-overlay-list-tools { display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:8px; }
 .brawler-overlay-list-tools>div { flex:1 1 140px; }
-.brawler-overlay-list-tools button { height:38px;padding:0 10px;white-space:nowrap; }
+ .brawler-overlay-list-tools button { height:42px;padding:0 10px;white-space:nowrap; }
 .brawler-overlay-list { max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:10px; }
 .brawler-overlay-row { display:grid;grid-template-columns:18px 12px minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--border);font-size:12px; }
 .brawler-overlay-row:last-child { border-bottom:0; }
