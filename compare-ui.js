@@ -71,17 +71,12 @@
   function drawTrend(){
     if(!previousComparison)return;
     const {a,b,scope}=previousComparison;
-    const category=$("compareTrendCategory").value;
-    const resource=$("compareTrendResource").value;
-    window.BrawlTrendChart.draw($("compareTrendChart"),[
+    const category=$("compareTrendCategory").value,view=$("compareTrendResource").value;
+    window.BrawlTrendChart.drawProgress($("compareTrendChart"),[
       {name:a.name||a.tag,history:history.list(localStorage,a.tag,scope)},
       {name:b.name||b.tag,history:history.list(localStorage,b.tag,scope)}
-    ],{category,resource});
-    $("compareTrendHint").textContent=resource==="completion"&&(category==="gears"||category==="hypercharges")
-      ?"Completion is unavailable for gears and Hypercharges without a reliable maximum."
-      :resource==="completion"
-        ?"Completion is a confirmed minimum. The overall metric averages measurable core categories equally."
-        :"Each account has its own color. With both resources selected, solid lines show coins and dashed lines show power points on shared per-resource scales. Older snapshots without category data are skipped.";
+    ],{category,view});
+    $("compareTrendHint").textContent="Browser checkpoints for both profiles. Select a point or edge for exact values; missing historical metrics are not assumed zero.";
   }
   function drawComparison(){
     if(!previousComparison)return;
