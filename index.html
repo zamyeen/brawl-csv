@@ -129,7 +129,6 @@
     </section>
 
     <section id="results" class="results">
-      <nav class="dashboard-nav" aria-label="Dashboard sections"><a href="#accountOverview">Overview</a><a href="#dailyTrophies">Cloud trophies</a><a href="#brawlerTrophies">Brawler trophies</a><a href="#trophyStageSection">Compare trophies</a><a href="#accountResources">Resource value</a><a href="#resourceProgress">Progress history</a><a href="#resourceStageSection">Compare resources</a><a href="#profileComparison">Compare profiles</a><a href="#milestones">Milestones</a><a href="#brawlerTable">Brawler table</a></nav>
       <div class="card summary" id="accountOverview">
         <div class="identity">
           <div id="playerName" class="player-name">—</div>
@@ -674,7 +673,6 @@
     download(`brawl-${cleanTag}.json`, JSON.stringify(rawPlayer, null, 2), "application/json;charset=utf-8");
   }
 
-  document.querySelectorAll(".dashboard-nav a").forEach(link=>link.addEventListener("click",()=>{const target=document.getElementById(link.hash.slice(1));if(target?.tagName==="DETAILS")target.open=true;}));
   $("load").addEventListener("click", loadPlayer);
   $("tag").addEventListener("keydown", e => { if (e.key === "Enter") loadPlayer(); });
   $("filter").addEventListener("input", renderTable);
