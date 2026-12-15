@@ -179,8 +179,28 @@
 
       <section class="card trophy-card" id="brawlerTrophies" aria-labelledby="trophyHistoryTitle">
         <div class="resource-heading"><div><h2 id="trophyHistoryTitle">Individual brawler trophy history</h2><p id="trophyStatus" class="feature-muted" role="status"></p></div>
-          <div class="resource-scope"><label for="trophyTrendBrawler">BRAWLER</label><select id="trophyTrendBrawler"><option value="">Choose a brawler</option></select></div></div>
+        </div>
+        <div class="brawler-overlay-controls">
+          <div><label for="brawlerOverlayPreset">OVERLAY</label><select id="brawlerOverlayPreset"><option value="5" selected>Top 5</option><option value="10">Top 10</option><option value="20">Top 20</option><option value="changed">All changed · oldest to now</option><option value="custom">Custom</option></select></div>
+          <div><label for="brawlerOverlayRange">TIME RANGE</label><select id="brawlerOverlayRange"><option value="today">Since last checkpoint</option><option value="3">Last 3 days</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="all">All saved history</option><option value="custom">Custom dates</option></select></div>
+          <div><label for="brawlerOverlayChange">TROPHY CHANGE</label><select id="brawlerOverlayChange"><option value="changed" selected>Changed only</option><option value="all">All brawlers</option><option value="gained">Gained trophies</option><option value="lost">Lost trophies</option></select></div>
+          <div><label for="brawlerOverlayClass">CLASS</label><select id="brawlerOverlayClass"><option value="all">All classes</option></select></div>
+          <div><label for="brawlerOverlayMode">GRAPH VIEW</label><select id="brawlerOverlayMode"><option value="total">Trophy count</option><option value="net">Net trophy change</option></select></div>
+          <div><label for="brawlerOverlayMin">MIN. ABSOLUTE NET CHANGE</label><input type="number" id="brawlerOverlayMin" min="0" step="1" value="0"></div>
+        </div>
+        <div id="brawlerOverlayDates" class="brawler-overlay-controls" hidden><div><label for="brawlerOverlayStart">FROM</label><input id="brawlerOverlayStart" type="date"></div><div><label for="brawlerOverlayEnd">TO</label><input id="brawlerOverlayEnd" type="date"></div></div>
+        <p id="brawlerOverlaySummary" class="feature-muted" role="status"></p>
         <div id="trophyTrendChart"></div>
+        <details class="dashboard-disclosure" id="brawlerOverlayPicker" open>
+          <summary id="brawlerOverlayPickerSummary">Choose brawlers</summary>
+          <div class="brawler-overlay-list-tools">
+            <div><label for="brawlerOverlaySearch">SEARCH BRAWLERS</label><input id="brawlerOverlaySearch" type="search" placeholder="Search by name"></div>
+            <div><label for="brawlerOverlaySort">SORT BY</label><select id="brawlerOverlaySort"><option value="absolute">Biggest net change</option><option value="gain">Biggest gain</option><option value="loss">Biggest loss</option><option value="trophies">Latest trophies</option><option value="name">Alphabetical</option></select></div>
+            <button id="brawlerOverlaySelectAll" type="button" class="secondary">Select matching</button><button id="brawlerOverlayClear" type="button" class="secondary">Clear selection</button>
+          </div>
+          <p id="brawlerOverlayClassStatus" class="feature-muted"></p>
+          <div class="brawler-overlay-list" id="brawlerOverlayList"></div>
+        </details>
         <details class="dashboard-disclosure" id="trophyStageSection">
           <summary>Compare trophy stages</summary>
           <p class="feature-muted">Select two captured checkpoints to inspect account and individual brawler trophy changes.</p>
@@ -682,6 +702,7 @@
 <script src="/interactive-history.js" defer></script>
 <script src="/trophy-history.js" defer></script>
 <script src="/trophy-charts.js" defer></script>
+<script src="/brawler-overlay.js" defer></script>
 <script src="/trophy-ui.js" defer></script>
 <script src="/resource-value.js" defer></script>
 <script src="/resource-history.js" defer></script>
