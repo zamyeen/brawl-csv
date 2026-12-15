@@ -55,7 +55,7 @@
    };
    if(!traces.length){
      append("text",{x:w/2,y:150,fill:"#b8c3dc","text-anchor":"middle","font-size":14},
-       resource==="completion"&&(category==="gears"||category==="hypercharges")
+       resource==="completion"&&category==="gears"
          ?"Completion unavailable: no reliable maximum for this category."
          :"No compatible saved snapshots. Load an account and save a new snapshot.");
      return;
