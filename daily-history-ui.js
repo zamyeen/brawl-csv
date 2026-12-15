@@ -271,7 +271,7 @@
           fromDate:from.label,toDate:to.label,fromValue:from.value,toValue:to.value,delta,days,live:to.live});
       }
 
-      coords.forEach(point => {
+      coords.forEach((point,index) => {
         const selectionKey="point:"+item.tag+":"+key+":"+point.time;
         const selected=!!pinned && pinned.key===selectionKey;
         if (selected) pinnedStillVisible = true;
@@ -279,7 +279,9 @@
           fill:selected||point.live?"#0d1427":item.color,stroke:item.color,
           "stroke-width":selected||point.live?3:1.5,
           class:"daily-history-node"+(selected?" daily-history-selected-node":"")});
-        const hit=make("circle",{cx:point.x,cy:point.y,r:9,fill:"transparent","pointer-events":"all",class:"daily-history-hit"});
+        const distance=Math.min(...[coords[index-1],coords[index+1]].filter(Boolean).map(p=>Math.hypot(p.x-point.x,p.y-point.y)));
+        const hitRadius=Math.min(9,Math.max(2,distance/3));
+        const hit=make("circle",{cx:point.x,cy:point.y,r:hitRadius,fill:"transparent","pointer-events":"all",class:"daily-history-hit"});
         bindInteractive(hit,{key:selectionKey,type:"point",tag:item.tag,name:item.name,color:item.color,
           date:point.label,value:point.value});
       });
