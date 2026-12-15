@@ -90,3 +90,29 @@
 .dashboard-disclosure[open] > summary { margin-bottom:12px; }
 #resourceHistoryChart>div,#compareTrendChart>div { margin:12px 0 20px; }
 .daily-history-chart-wrap { overflow:visible; }
+
+/* Compact overlay picker; names and colors double as the chart legend. */
+.brawler-overlay-controls { display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:12px 0; }
+.brawler-overlay-controls[hidden] { display:none; }
+.brawler-overlay-controls select,.brawler-overlay-controls input,.brawler-overlay-list-tools input,.brawler-overlay-list-tools select { width:100%;min-width:0; }
+.brawler-overlay-list-tools { display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:8px; }
+.brawler-overlay-list-tools>div { flex:1 1 140px; }
+.brawler-overlay-list-tools button { height:38px;padding:0 10px;white-space:nowrap; }
+.brawler-overlay-list { max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:10px; }
+.brawler-overlay-row { display:grid;grid-template-columns:18px 12px minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--border);font-size:12px; }
+.brawler-overlay-row:last-child { border-bottom:0; }
+.brawler-overlay-row:hover { background:rgba(255,255,255,.04); }
+.brawler-overlay-row input { margin:0;width:16px;height:16px;accent-color:var(--accent-2); }
+.brawler-overlay-swatch { width:10px;height:10px;border-radius:50%; }
+.brawler-overlay-name { display:flex;flex-direction:column;min-width:0;cursor:pointer; }
+.brawler-overlay-name small { color:var(--muted);font-size:10px; }
+.brawler-overlay-value,.brawler-overlay-delta { font-variant-numeric:tabular-nums;white-space:nowrap; }
+.brawler-overlay-delta { font-weight:750;min-width:45px;text-align:right; }
+.brawler-overlay-delta.gain { color:#8ef0ad; }
+.brawler-overlay-delta.loss { color:#ff8b9b; }
+.brawler-overlay-row button { height:28px;padding:0 8px;font-size:11px; }
+@media(max-width:600px) {
+ .brawler-overlay-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .brawler-overlay-row { grid-template-columns:18px 10px minmax(0,1fr) auto auto;gap:5px;padding:8px 5px; }
+ .brawler-overlay-value { display:none; }
+}
