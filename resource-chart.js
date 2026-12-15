@@ -23,8 +23,8 @@
   function snapshots(series, metric) {
     return (Array.isArray(series)?series:[]).filter(entry=>
       entry && Number.isFinite(Date.parse(entry.timestamp)) &&
-      Number.isFinite(entry.coins) && Number.isFinite(entry.points) &&
-      (metric === "coins" || metric === "points" || metric === "both"))
+      (metric === "both" ? Number.isFinite(entry.coins) && Number.isFinite(entry.points) :
+        (metric === "coins" || metric === "points") && Number.isFinite(entry[metric])))
       .slice().sort((a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp));
   }
   function valueRange(values) {
