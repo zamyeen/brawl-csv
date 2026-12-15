@@ -57,7 +57,7 @@
  }
  function deltaBars(svg,comparison,limit=12) {
    svg.replaceChildren();
-   const selected=svg.ownerDocument.getElementById("trophyDeltaSelected");if(selected)selected.textContent="Select a bar for its exact change.";
+   const selected=svg.ownerDocument.getElementById?.("trophyDeltaSelected");if(selected)selected.textContent="Select a bar for its exact change.";
    const rows=comparison.rows.filter(r=>r.delta!==null&&r.delta!==0).slice()
      .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).slice(0,limit);
    const width=800,height=Math.max(110,50+rows.length*36);
@@ -81,9 +81,9 @@
      title.textContent=r.name+": "+nf.format(r.before)+" → "+nf.format(r.after)+
        " ("+(r.delta>0?"+":"")+nf.format(r.delta)+")";
      bar.append(title);
-     bar.setAttribute("tabindex","0");bar.setAttribute("aria-label",title.textContent);bar.style.cursor="pointer";
-     const choose=()=>{svg.querySelectorAll("rect[data-picked]").forEach(r=>{r.removeAttribute("data-picked");r.removeAttribute("stroke");});bar.setAttribute("data-picked","true");bar.setAttribute("stroke","#fff");bar.setAttribute("stroke-width","2");const detail=svg.ownerDocument.getElementById("trophyDeltaSelected");if(detail)detail.textContent=title.textContent;};
-     bar.addEventListener("click",choose);bar.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});
+     bar.setAttribute("tabindex","0");bar.setAttribute("aria-label",title.textContent);bar.setAttribute("cursor","pointer");
+     const choose=()=>{svg.querySelectorAll("rect[data-picked]").forEach(r=>{r.removeAttribute("data-picked");r.removeAttribute("stroke");});bar.setAttribute("data-picked","true");bar.setAttribute("stroke","#fff");bar.setAttribute("stroke-width","2");const detail=svg.ownerDocument.getElementById?.("trophyDeltaSelected");if(detail)detail.textContent=title.textContent;};
+     bar.addEventListener?.("click",choose);bar.addEventListener?.("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});
      el(svg,"text",{x:r.delta>0?x+w+7:x-7,y:cy+5,
        "text-anchor":r.delta>0?"start":"end",
        fill:r.delta>0?COLORS.gain:COLORS.loss,"font-size":12},
