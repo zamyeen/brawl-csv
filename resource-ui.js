@@ -8,12 +8,12 @@
   const chart = window.BrawlResourceChart;
   let player = null;
   let roster = null;
-  let rosterPromise = null;
+  let rosterPromise = null, rosterSettled = false;
   let lastResult = null;
   let lastRequestedScope = null;
   let lastRecordedTag = null;
   const storage = window.localStorage;
-  let cloudSeries = [];
+  let cloudSeries = [], cloudRows = [], displayedSeries = [];
   let cloudError = "";
 
 
@@ -34,52 +34,46 @@
     bar.style.width = percent.toFixed(2) + "%";
     bar.setAttribute("aria-valuenow", String(Math.round(percent)));
   }
-  function displayHistory(result) {
-    const series=history.list(storage,player.tag,result.mode);
-    const root=$("resourceHistoryList");
-    root.replaceChildren();
-    series.slice(-5).reverse().forEach(entry=>{
-      const li=document.createElement("li");
-      const date=document.createElement("span");
-      const value=document.createElement("strong");
-      date.textContent=new Date(entry.timestamp).toLocaleString() +
-        (entry.source==="manual"?" · Saved checkpoint":"") +
-        (entry.note?" · "+entry.note:"");
-      value.textContent=fmt(entry.coins)+" coins · "+fmt(entry.points)+" power points";
-      li.append(date,value);
-      root.append(li);
+  function signed(value) {return (value>0?"+":"")+fmt(value);}
+  function compareStages(){
+    const a=$("resourceEarlierStage").value,b=$("resourceLaterStage").value;
+    const root=$("resourceStageRows");root.replaceChildren();
+    if(a===""||b===""||a===b){$("resourceStageResults").hidden=true;return;}
+    const before=displayedSeries[Math.min(+a,+b)],after=displayedSeries[Math.max(+a,+b)];
+    if(!before||!after)return;
+    $("resourceStageResults").hidden=false;
+    const labels={power:"Power levels (power points)",gadgets:"Gadgets",starPowers:"Star powers",buffies:"Buffies",gears:"Gears",hypercharges:"Hypercharges"};
+    const rows=[["Coins (standard equivalent)",before.coins,after.coins],["Power points (standard equivalent)",before.points,after.points]];
+    for(const key of Object.keys(labels)){
+      rows.push([labels[key],window.BrawlTrendChart.nativeValue(before,key)?.value,window.BrawlTrendChart.nativeValue(after,key)?.value]);
+    }
+    rows.forEach(([label,x,y])=>{
+      const tr=document.createElement("tr");
+      [label,Number.isFinite(x)?fmt(x):"—",Number.isFinite(y)?fmt(y):"—",Number.isFinite(x)&&Number.isFinite(y)?signed(y-x):"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});root.append(tr);
     });
-    $("resourceGrowth").textContent=series.length>1
-      ? "Since first snapshot: "+signed(series.at(-1).coins-series[0].coins)+" coins, "+
-        signed(series.at(-1).points-series[0].points)+" power points."
-      : "Save another checkpoint later to track value growth.";
-    const category=$("resourceChartCategory").value;
-    const resource=$("resourceChartMetric").value;
+  }
+  function displayHistory(result) {
+    let series=[];try{series=history.list(storage,player.tag,result.mode);}catch{}
+    cloudSeries=window.BrawlCloudResourceHistory.toSeries(cloudRows,roster,calc);
     const wantsCloud=$("resourceHistorySource").value==="cloud";
     const canShowCloud=wantsCloud && result.mode==="owned" && cloudSeries.length>0;
-    const displaySeries=canShowCloud ? cloudSeries : series;
-    window.BrawlTrendChart.draw($("resourceHistoryChart"),[
-      {name:player.name||player.tag,history:displaySeries}
-    ],{category,resource});
-    const requiresCompletion=resource==="completion";
-    const scopeNotice=wantsCloud && result.mode!=="owned"
-      ? "Daily cloud history records owned brawlers only; showing browser checkpoints for the entire-roster scope. "
-      : wantsCloud && !cloudSeries.length
-        ? (cloudError ? "Daily history unavailable ("+cloudError+"); showing browser checkpoints. "
-          : "No daily cloud snapshots yet; showing browser checkpoints. ")
-        : canShowCloud ? "Showing "+cloudSeries.length+" daily cloud snapshots. " : "Showing browser checkpoints. ";
-    const metricNotice=requiresCompletion
-      ? category==="gears"||category==="hypercharges"
-        ? "Completion unavailable: the API does not reliably provide the full number of obtainable gears or Hypercharges."
-        : category==="total"
-          ? "Total completion is the equal-weight average of Power, Gadgets, Star Powers and Buffies (where defined). Buffie uncertainty is shown as a confirmed minimum."
-          : "Completion uses this category's released upgrades. Unknown Buffies are excluded from the confirmed minimum."
-      : "Coin and power-point values use their own scales when both are shown. Older browser snapshots without category detail cannot display those category histories.";
-    $("resourceChartHint").textContent=scopeNotice+metricNotice+
-      (canShowCloud ? " Historical values use today's valuation rules, not historical prices." : "");
+    const data=canShowCloud?cloudSeries:series;
+    const category=$("resourceChartCategory").value,view=$("resourceChartMetric").value;
+    window.BrawlTrendChart.drawProgress($("resourceHistoryChart"),[{name:player.name||player.tag,history:data}],{category,view});
+    const first=data[0],last=data.at(-1);
+    $("resourceGrowth").textContent=data.length>1?"Since first snapshot: "+signed(last.coins-first.coins)+" coins, "+signed(last.points-first.points)+" power points.":"Choose saved dates when history is available.";
+    $("resourceChartHint").textContent=(canShowCloud?"Daily cloud snapshots; historical values use current pricing and roster rules. ":wantsCloud?(result.mode==="all"?"Entire-roster history uses browser checkpoints. ":cloudError?"Cloud history unavailable; showing browser checkpoints. ":"No cloud snapshots yet; showing browser checkpoints. "):"Browser checkpoints. ")+
+      (view==="completion"?"Completion shows the confirmed minimum; uncertainty appears in point details. Hypercharges use the current full roster when available; gears have no reliable target.":"Category charts use native units; total shows separate coin and power-point equivalents. Targets are shown on inspection when known.");
+    const a=$("resourceEarlierStage"),b=$("resourceLaterStage");
+    const oldA=a.value===""?null:displayedSeries[Number(a.value)]?.timestamp,oldB=b.value===""?null:displayedSeries[Number(b.value)]?.timestamp;
+    displayedSeries=data;
+    for(const [el,old] of [[a,oldA],[b,oldB]]){
+      el.replaceChildren(new Option("Choose a checkpoint",""));
+      data.forEach((p,i)=>el.add(new Option(new Date(p.timestamp).toLocaleString(),String(i))));
+      const index=old?data.findIndex(p=>p.timestamp===old):-1;el.value=index>=0?String(index):"";
+    }
+    compareStages();
   }
-  function signed(value) {return (value>0?"+":"")+fmt(value);}
-
   function render(record = false) {
     if (!player) return;
     const mode = $("resourceScope").value;
@@ -96,15 +90,15 @@
       progress("resource" + title + "Bar", range);
       const extra = result.unknown[key];
       $("resource" + title + "ProgressDetail").textContent = extra
-        ? fmt(extra) + " resource value unresolved (unknown Buffie ownership). Bar shows confirmed minimum."
-        : "Completion of known core upgrades; gears and Hypercharges are tracked as extras.";
+        ? fmt(extra) + " resource value unresolved (unknown ownership). Bar shows confirmed minimum."
+        : "Completion of measurable upgrades; gears are tracked separately.";
     }
     const completionRoot=$("resourceCompletionGrid");
     completionRoot.replaceChildren();
     for(const [key,label] of [
       ["power","Power levels"],["gadgets","Gadgets"],["starPowers","Star powers"],
       ["buffies","Buffies"],["gears","Gears"],["hypercharges","Hypercharges"],
-      ["total","Overall (core average)"]
+      ["total","Overall (measurable average)"]
     ]){
       const range=result.completionByCategory?.[key]||null;
       const tile=document.createElement("div");tile.className="category-completion-tile";
@@ -177,10 +171,10 @@
       messages.push(fmt(result.warnings.gearRarity) +
         " gear values use a provisional 1,000-coin floor because rarity is unavailable.");
     }
-    messages.push("Completion percentages use power levels, gadgets, star powers and eligible Buffies. Gears and Hypercharges contribute known resource value but have no reliable completion denominator. Unlock costs, unspent balances and free-reward history are excluded.");
+    messages.push("Hypercharge completion targets one per brawler in the current full roster when available. Gears have no reliable maximum. Unlock costs, unspent balances and free-reward history are excluded.");
     $("resourceNotes").textContent = messages.join(" ");
 
-    if (record && (mode === "owned" || result.mode === "all")) {
+    if (record && rosterSettled && (mode === "owned" || result.mode === "all")) {
       try {saveSnapshot(result);} catch(error) { $("resourceHistoryStatus").textContent = "Could not save resource history: " + error.message; }
     }
     displayHistory(result);
@@ -197,7 +191,8 @@
       } catch {
         roster = null;
       }
-      if (player) render(false);
+      rosterSettled=true;
+      if (player) render(true);
     })();
     return rosterPromise;
   }
@@ -248,10 +243,11 @@
   });
   document.addEventListener("brawl:daily-history-loaded", event => {
     if(!player || event.detail?.tag !== player.tag) return;
-    cloudSeries=window.BrawlCloudResourceHistory.toSeries(event.detail.snapshots);
+    cloudRows=event.detail.snapshots||[];
     cloudError=event.detail.error || "";
     if(lastResult) displayHistory(lastResult);
   });
+  ["resourceEarlierStage","resourceLaterStage"].forEach(id=>$(id).addEventListener("change",compareStages));
   $("resourceSaveSnapshot").disabled=true;
   $("resourceScope").addEventListener("change", () => {
     if (player) {
@@ -262,14 +258,11 @@
   });
   document.addEventListener("brawl:player-loaded", event => {
     player = event.detail;
-    cloudSeries = [];
+    cloudSeries = []; cloudRows = []; displayedSeries=[];
     cloudError = "";
     $("resourceSaveSnapshot").disabled=false;
     $("resourceHistoryStatus").textContent="";
-    render(true);
-    loadRoster().then(() => {
-      // After catalogue load, record the complete-roster snapshot only if selected.
-      if (player && $("resourceScope").value === "all" && roster) render(true);
-    });
+    render(rosterSettled);
+    loadRoster();
   });
 })();

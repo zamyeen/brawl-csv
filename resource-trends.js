@@ -55,7 +55,7 @@
    };
    if(!traces.length){
      append("text",{x:w/2,y:150,fill:"#b8c3dc","text-anchor":"middle","font-size":14},
-       resource==="completion"&&(category==="gears"||category==="hypercharges")
+       resource==="completion"&&category==="gears"
          ?"Completion unavailable: no reliable maximum for this category."
          :"No compatible saved snapshots. Load an account and save a new snapshot.");
      return;
@@ -114,5 +114,27 @@
    if(maxDate!==minDate)append("text",{x:right,y:h-13,"text-anchor":"end",fill:"#b8c3dc","font-size":11},
      new Date(maxDate).toLocaleDateString());
  }
- return {metricValue,seriesPoints,draw,LABELS};
+ function nativeValue(s,key){
+   if(!s)return null;const u=s.units?.[key];if(u&&Number.isFinite(u.value))return u;
+   const c=s.categories?.[key];if(!c)return null;
+   const factor={gadgets:1000,starPowers:2000,buffies:2000,hypercharges:5000}[key]||1;
+   const raw=key==="power"||key==="buffies"?c.points:c.coins;
+   if(!Number.isFinite(raw)||key==="gears")return null;
+   const missing=key==="power"||key==="buffies"?c.remainingPoints:c.remainingCoins;
+   const unknown=key==="power"||key==="buffies"?c.unknownPoints:c.unknownCoins;
+   return {value:raw/factor,target:key==="hypercharges"||!Number.isFinite(missing)?null:(raw+missing+(unknown||0))/factor};
+ }
+ function progressSpecs(category,view){
+   if(view==="completion")return [{key:"completion",title:(LABELS[category]||category)+" completion",unit:"%"}];
+   if(category==="total")return [{key:"coins",title:"Coins invested (standard equivalent)",unit:"coins",color:"#ffd34d"},{key:"points",title:"Power points invested (standard equivalent)",unit:"power points",color:"#6bdcff"}];
+   return [{key:"native",title:LABELS[category]||category,unit:{power:"power points",gadgets:"gadgets",starPowers:"star powers",buffies:"Buffies",gears:"gears",hypercharges:"Hypercharges"}[category]||"",color:category==="power"?"#6bdcff":"#ffd34d"}];
+ }
+ function progressPoints(history,category,spec){
+   return (history||[]).flatMap(s=>{const at=Date.parse(s.timestamp);if(!Number.isFinite(at))return [];let value,target,upper;if(spec.key==="native"){const u=nativeValue(s,category);if(!u)return [];value=u.value;target=u.target;}else if(spec.key==="completion"){const r=s.completion?.[category];value=r?.min;upper=r?.max;}else value=s[spec.key];return Number.isFinite(value)?[{at,value,target,upper,note:s.note||""}]:[];});
+ }
+ function drawProgress(root,tracks,options={}){
+   root.replaceChildren();const category=options.category||"total",view=options.view||"progress";
+   progressSpecs(category,view).forEach(spec=>{const target=root.ownerDocument.createElement("div");root.append(target);globalThis.BrawlInteractiveHistory.draw(target,tracks.map(t=>({name:t.name,points:progressPoints(t.history,category,spec)})),{title:spec.title,unit:spec.unit,color:tracks.length===1?spec.color:undefined,empty:category==="gears"&&view==="completion"?"Gear completion target unavailable.":"No compatible history for this metric."});});
+ }
+ return {metricValue,seriesPoints,draw,LABELS,nativeValue,progressSpecs,progressPoints,drawProgress};
 });

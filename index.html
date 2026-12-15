@@ -129,7 +129,7 @@
     </section>
 
     <section id="results" class="results">
-      <div class="card summary">
+      <div class="card summary" id="accountOverview">
         <div class="identity">
           <div id="playerName" class="player-name">—</div>
           <div id="playerTag" class="player-tag">—</div>
@@ -142,7 +142,7 @@
 
 
 
-      <section class="card trophy-card" aria-labelledby="dailyHistoryTitle">
+      <section class="card trophy-card" id="dailyTrophies" aria-labelledby="dailyHistoryTitle">
         <div class="resource-heading">
           <div>
             <h2 id="dailyHistoryTitle">Daily cloud trophy history</h2>
@@ -150,10 +150,7 @@
           </div>
         </div>
         <div class="daily-history-controls">
-          <div class="resource-scope">
-            <label for="dailyHistoryBrawler">SHOW TROPHIES FOR</label>
-            <select id="dailyHistoryBrawler"><option value="total">Account total</option></select>
-          </div>
+          <select id="dailyHistoryBrawler" hidden aria-hidden="true"><option value="total">Account total</option></select>
           <div class="daily-history-profile-control">
             <span class="daily-history-control-label">COMPARE PROFILES</span>
             <details id="dailyHistoryProfilePicker" class="daily-history-profile-picker">
@@ -167,7 +164,7 @@
           <svg id="dailyHistoryChart" class="resource-history-chart" viewBox="0 0 760 265" role="img" aria-label="Daily account or brawler trophies over time"></svg>
           <div id="dailyHistoryTooltip" class="daily-history-tooltip" role="tooltip" hidden></div>
         </div>
-        <p class="feature-muted">Hover a line segment for the trophy change or a circular daily snapshot for its exact trophy count. Click either to pin its details below.</p>
+        <p class="feature-muted">Hover or click a daily circle or edge. The outlined circle shows the current loaded account, separate from the scheduled daily checkpoint.</p>
         <div id="dailyHistorySelected" class="daily-history-selected" hidden>
           <span id="dailyHistorySelectedSwatch" class="daily-history-selected-swatch"></span>
           <div class="daily-history-selected-copy">
@@ -180,44 +177,13 @@
         </div>
       </section>
 
-      <section class="card trophy-card" aria-labelledby="trophyHistoryTitle">
-        <div class="resource-heading">
-          <div>
-            <h2 id="trophyHistoryTitle">Trophy tracker</h2>
-            <p class="feature-muted">Track total trophies and each brawler's trophies between saved account stages.</p>
-          </div>
-          <div class="trophy-actions">
-            <button id="trophySaveStage" class="primary" type="button" disabled>Save trophy stage</button>
-            <button id="trophyExport" class="secondary" type="button">Export trophy history</button>
-            <button id="trophyImport" class="secondary" type="button">Import trophy history</button>
-            <input id="trophyImportFile" type="file" accept=".json,application/json" hidden aria-label="Import trophy history JSON" />
-          </div>
-        </div>
-        <div class="trophy-counters">
-          <div class="trophy-stat"><span class="feature-muted">Current trophies</span><strong id="trophyCurrent">—</strong></div>
-          <div class="trophy-stat"><span class="feature-muted">Since previous stage</span><strong id="trophyLatestDelta">—</strong></div>
-          <div class="trophy-stat"><span class="feature-muted">Saved stages</span><strong id="trophyStageCount">0</strong></div>
-        </div>
-        <label for="trophyStageNote">OPTIONAL STAGE NOTE</label>
-        <input id="trophyStageNote" type="text" maxlength="100" placeholder="e.g. After ranked push" />
-        <p id="trophyStatus" class="feature-muted" role="status" aria-live="polite"></p>
-        <details class="resource-import-help">
-          <summary>How do trophy stages get saved and imported?</summary>
-          <div class="resource-import-instructions feature-muted">
-            <p>Loading a player automatically saves a stage when its account or brawler trophy counts have changed. Use <strong>Save trophy stage</strong> to record a named checkpoint even when trophies are unchanged. Each stage stores the account total, date, and individual brawler trophy counts.</p>
-            <p>To transfer trophy history to another browser, use <strong>Export trophy history</strong> and import that downloaded JSON file. It is separate from the <strong>Resource Value</strong> backup and the regular player JSON export. The importer only accepts trophy-history backups generated here (up to 5 MB); older history cannot be reconstructed if it was never saved.</p>
-          </div>
-        </details>
-        <div class="trophy-trend-head">
-          <h3>Total and individual brawler trophies over time</h3>
-          <div class="resource-scope">
-            <label for="trophyTrendBrawler">SHOW TROPHIES FOR</label>
-            <select id="trophyTrendBrawler"><option value="total">Account total</option></select>
-          </div>
-        </div>
-        <svg id="trophyTrendChart" class="resource-history-chart" viewBox="0 0 760 265" aria-label="Trophies over time"></svg>
-        <h3 class="resource-section-heading">Compare two saved stages</h3>
-        <p class="feature-muted">Choose two checkpoints to see which brawlers gained or lost trophies. The later stage is compared with the earlier stage.</p>
+      <section class="card trophy-card" id="brawlerTrophies" aria-labelledby="trophyHistoryTitle">
+        <div class="resource-heading"><div><h2 id="trophyHistoryTitle">Individual brawler trophy history</h2><p id="trophyStatus" class="feature-muted" role="status"></p></div>
+          <div class="resource-scope"><label for="trophyTrendBrawler">BRAWLER</label><select id="trophyTrendBrawler"><option value="">Choose a brawler</option></select></div></div>
+        <div id="trophyTrendChart"></div>
+        <details class="dashboard-disclosure" id="trophyStageSection">
+          <summary>Compare trophy stages</summary>
+          <p class="feature-muted">Select two captured checkpoints to inspect account and individual brawler trophy changes.</p>
         <div class="trophy-stage-selectors">
           <div>
             <label for="trophyEarlierStage">EARLIER STAGE</label>
@@ -238,7 +204,7 @@
           </div>
           <p id="trophyStageExplanation" class="feature-muted"></p>
           <h3 class="resource-section-heading">Biggest brawler trophy changes</h3>
-          <svg id="trophyDeltaChart" class="resource-history-chart trophy-delta-chart" viewBox="0 0 800 390" aria-label="Brawlers with the largest trophy changes"></svg>
+          <svg id="trophyDeltaChart" class="resource-history-chart trophy-delta-chart" viewBox="0 0 800 390" aria-label="Brawlers with the largest trophy changes"></svg><p id="trophyDeltaSelected" class="feature-muted" role="status"></p>
           <div class="trophy-table-heading">
             <h3>Brawler-by-brawler differences</h3>
             <label class="trophy-checkbox"><input id="trophyShowUnchanged" type="checkbox" /> Show unchanged brawlers</label>
@@ -250,9 +216,10 @@
             </table>
           </div>
         </div>
+        </details>
       </section>
 
-      <section class="card resource-card" aria-labelledby="resourceTitle">
+      <section class="card resource-card" id="accountResources" aria-labelledby="resourceTitle">
         <div class="resource-heading">
           <div>
             <h2 id="resourceTitle">Account Resource Value</h2>
@@ -291,7 +258,7 @@
           </div>
         </div>
         <h3 class="resource-section-heading">Completion by category</h3>
-        <p class="feature-muted">Power upgrades, gadgets, star powers, Buffies and the equal-weight core average. Gear and Hypercharge completion remain unavailable without a reliable maximum.</p>
+        <p class="feature-muted">Power upgrades, gadgets, star powers, Buffies and Hypercharges. Hypercharge completion targets one per brawler in the live full roster; gear completion remains unavailable.</p>
         <div id="resourceCompletionGrid" class="category-completion-grid" aria-label="Completion percentages by upgrade category"></div>
         <h3 class="resource-section-heading">Resource breakdown</h3>
         <div class="resource-table-wrap">
@@ -301,19 +268,22 @@
           </table>
         </div>
         <p id="resourceNotes" class="feature-muted resource-caveats" role="status"></p>
+      </section>
+      <section class="card resource-card" id="resourceProgress" aria-labelledby="resourceProgressTitle">
         <div class="resource-history">
           <div class="feature-heading">
             <div>
-              <h3>Progress history</h3>
-              <p class="feature-muted">Saved locally on this browser. Automatically records changed account values; add named checkpoints whenever you like.</p>
+              <h2 id="resourceProgressTitle">Progress history</h2>
+              <p class="feature-muted">Daily cloud history and browser checkpoints. Inspect any point or edge for exact values and changes.</p>
             </div>
+          </div>
+          <details class="dashboard-disclosure"><summary>Browser checkpoint tools</summary>
             <div class="resource-history-actions">
               <button id="resourceSaveSnapshot" class="primary" type="button">Save snapshot</button>
               <button id="resourceExportHistory" class="secondary" type="button">Export history</button>
               <button id="resourceImportHistory" class="secondary" type="button">Import history</button>
               <input id="resourceImportFile" type="file" accept=".json,application/json" hidden aria-label="Import resource history JSON" />
             </div>
-          </div>
           <label for="resourceSnapshotNote">OPTIONAL SNAPSHOT NOTE</label>
           <input id="resourceSnapshotNote" type="text" maxlength="100" placeholder="e.g. After upgrading Shelly" />
           <details class="resource-import-help">
@@ -334,6 +304,7 @@
               <p>The regular <strong>Download JSON</strong> player-account export is not a history backup and cannot be imported here. You cannot reconstruct past progress if no earlier snapshots were saved. Maximum import file size: <strong>2 MB</strong>. History stays on this browser unless you export it.</p>
             </div>
           </details>
+          </details>
           <div id="resourceHistoryStatus" class="feature-muted" role="status" aria-live="polite"></div>
           <div class="resource-chart-heading">
             <div id="resourceGrowth" class="feature-muted"></div>
@@ -352,24 +323,19 @@
                 <option value="buffies">Buffies</option>
                 <option value="gears">Gears</option>
                 <option value="hypercharges">Hypercharges</option></select></div>
-                <div><label for="resourceChartMetric">RESOURCE / COMPLETION</label>
-                  <select id="resourceChartMetric">
-                    <option value="both" selected>Coins + power points</option>
-                    <option value="coins">Coins</option>
-                    <option value="points">Power points</option>
-                    <option value="completion">Completion percentage</option>
-                  </select></div>
+                <div><label for="resourceChartMetric">VIEW</label><select id="resourceChartMetric"><option value="progress" selected>Progress (native units)</option><option value="completion">Completion percentage</option></select></div>
               </div>
             </div>
           </div>
-          <p id="resourceChartHint" class="feature-muted">Gold = coins (left scale); blue = power points (right scale). Hover a point for its exact value and date.</p>
-          <svg id="resourceHistoryChart" class="resource-history-chart" viewBox="0 0 760 270" aria-label="Resource value over time"></svg>
-          <ul id="resourceHistoryList" class="resource-history-list"></ul>
+          <p id="resourceChartHint" class="feature-muted">Select a point or edge to inspect the exact value, target and change.</p>
+          <div id="resourceHistoryChart"></div>
+          <ul id="resourceHistoryList" class="resource-history-list" hidden></ul>
+          <details class="dashboard-disclosure" id="resourceStageSection"><summary>Compare resource stages</summary><p class="feature-muted">Choose two dates to see the net change in resources invested and collected upgrades.</p><div class="trophy-stage-selectors"><div><label for="resourceEarlierStage">EARLIER STAGE</label><select id="resourceEarlierStage"></select></div><div><label for="resourceLaterStage">LATER STAGE</label><select id="resourceLaterStage"></select></div></div><div id="resourceStageResults" hidden class="resource-table-wrap"><table class="resource-table"><thead><tr><th>Metric</th><th>Earlier</th><th>Later</th><th>Net change</th></tr></thead><tbody id="resourceStageRows"></tbody></table></div></details>
         </div>
       </section>
 
 
-    <section class="card resource-card" aria-labelledby="compareTitle">
+    <section class="card resource-card" id="profileComparison" aria-labelledby="compareTitle">
       <div class="resource-heading">
         <div>
           <h2 id="compareTitle">Compare saved profiles</h2>
@@ -409,16 +375,10 @@
                 <option value="buffies">Buffies</option>
                 <option value="gears">Gears</option>
                 <option value="hypercharges">Hypercharges</option></select></div>
-            <div><label for="compareTrendResource">RESOURCE / COMPLETION</label>
-              <select id="compareTrendResource">
-                <option value="both" selected>Coins + power points</option>
-                <option value="coins">Coins</option>
-                <option value="points">Power points</option>
-                <option value="completion">Completion percentage</option>
-              </select></div>
+            <div><label for="compareTrendResource">VIEW</label><select id="compareTrendResource"><option value="progress" selected>Progress (native units)</option><option value="completion">Completion percentage</option></select></div>
           </div>
         </div>
-        <svg id="compareTrendChart" class="resource-history-chart" viewBox="0 0 780 295" aria-label="Both saved profiles' resource progression over time"></svg>
+        <div id="compareTrendChart"></div>
         <p id="compareTrendHint" class="feature-muted">Each account uses its own line color. Missing historical category data is not assumed to be zero; load and save new snapshots to track categories.</p>
         <div class="resource-table-wrap">
           <table class="resource-table" aria-label="Comparison of two saved profiles">
@@ -430,7 +390,7 @@
       </div>
     </section>
 
-      <section class="card milestone-card" aria-labelledby="milestoneTitle">
+      <section class="card milestone-card" id="milestones" aria-labelledby="milestoneTitle">
         <div class="feature-heading">
           <div>
             <h2 id="milestoneTitle">Milestones</h2>
@@ -517,7 +477,7 @@
         </div>
       </section>
 
-      <div class="toolbar">
+      <div class="toolbar" id="brawlerTable">
         <div class="left"><input id="filter" placeholder="Filter brawlers…" aria-label="Filter brawlers" /></div>
         <div class="right">
           <button id="json" class="secondary">Download JSON</button>
@@ -719,6 +679,7 @@
   $("csv").addEventListener("click", downloadCsv);
   $("json").addEventListener("click", downloadJson);
 </script>
+<script src="/interactive-history.js" defer></script>
 <script src="/trophy-history.js" defer></script>
 <script src="/trophy-charts.js" defer></script>
 <script src="/trophy-ui.js" defer></script>

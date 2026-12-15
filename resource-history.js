@@ -59,6 +59,13 @@
         }
       });
     }
+    if (item.units && typeof item.units === "object") {
+      result.units = {};
+      CATEGORIES.forEach(key => {
+        const u=item.units[key];
+        if (u && Number.isFinite(u.value) && u.value>=0) result.units[key]={value:u.value,target:Number.isFinite(u.target)&&u.target>=u.value?u.target:null};
+      });
+    }
     if (item.completion && typeof item.completion === "object" && !Array.isArray(item.completion)) {
       result.completion = {};
       COMPLETION.forEach(key=>{
@@ -110,6 +117,7 @@
           unknownCoins: result.categories[c].unknownCoins,
           unknownPoints: result.categories[c].unknownPoints}
       ])),
+      units: result.units,
       completion: result.completionByCategory
     });
   }
@@ -127,7 +135,8 @@
       last.count === next.count && last.unknownBuffies === next.unknownBuffies &&
       last.remainingCoins === next.remainingCoins && last.remainingPoints === next.remainingPoints &&
       JSON.stringify(last.categories || null) === JSON.stringify(next.categories || null) &&
-      JSON.stringify(last.completion || null) === JSON.stringify(next.completion || null);
+      JSON.stringify(last.completion || null) === JSON.stringify(next.completion || null) &&
+      JSON.stringify(last.units || null) === JSON.stringify(next.units || null);
     if (unchanged && !options.manual) return {status: "unchanged", snapshot: last};
     history[key] = [...series, next].slice(-LIMIT);
     write(storage, history);

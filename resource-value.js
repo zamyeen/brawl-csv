@@ -87,7 +87,12 @@
       gears: newCategory(), hypercharges: newCategory()
     };
     const warnings = {buffieSlots: 0, gearRarity: 0, hyperchargeBrawlers: 0, gearBrawlers: 0};
-    let unowned = 0, buffieEligible = 0, reportedBuffieSlots = 0;
+    let unowned = 0, buffieEligible = 0, reportedBuffieSlots = 0, gearCount=0, hyperchargeCount=0;
+    const fullRoster = Array.isArray(catalogue) && catalogue.length > 0;
+    const rosterKeys = new Set(fullRoster ? catalogue.map(catalogueKey) : []);
+    if (fullRoster) owned.forEach(b => {
+      if (!catalogById.has(catalogueKey(b)) && !catalogByName.has(normalizeName(b.name))) rosterKeys.add(catalogueKey(b));
+    });
     rows.forEach(({own, catalog}) => {
       if (!own) unowned++;
       const b = own || catalog;
@@ -127,11 +132,10 @@
         });
       }
 
-      // Acquired gears/hypercharges are extra value. The API does not reliably
-      // supply all available gear types or Hypercharge ownership/eligibility,
-      // so these extras have no "remaining to max" denominator.
+      // Gear ownership is reported; Hypercharges use one slot per full-roster brawler.
       if (own) {
         if (Array.isArray(own.gears)) {
+          gearCount += own.gears.length;
           own.gears.forEach(g => {
             const price = gearValue(g);
             byCategory.gears.coins += price.coins;
@@ -142,13 +146,20 @@
         }
         const hypercharges = Array.isArray(own.hyperCharges) ? own.hyperCharges :
           (Array.isArray(own.hypercharges) ? own.hypercharges : null);
-        if (hypercharges) byCategory.hypercharges.coins += hypercharges.length * PRICES.hypercharge;
+        if (hypercharges) {
+          if (hypercharges.length) {hyperchargeCount++;byCategory.hypercharges.coins += PRICES.hypercharge;}
+        }
         else warnings.hyperchargeBrawlers++;
       }
     });
 
-    const coreCategories = ["power", "gadgets", "starPowers", "buffies"];
-    const extraCategories = ["gears", "hypercharges"];
+    const hcTarget = fullRoster ? Math.max(rosterKeys.size, owned.length) : null;
+    if (hcTarget !== null) {
+      byCategory.hypercharges.unknownCoins = Math.min(warnings.hyperchargeBrawlers, Math.max(0,hcTarget-hyperchargeCount))*PRICES.hypercharge;
+      byCategory.hypercharges.remainingCoins = Math.max(0,hcTarget-hyperchargeCount-warnings.hyperchargeBrawlers)*PRICES.hypercharge;
+    }
+    const coreCategories = ["power", "gadgets", "starPowers", "buffies", ...(fullRoster ? ["hypercharges"] : [])];
+    const extraCategories = fullRoster ? ["gears"] : ["gears", "hypercharges"];
     function sum(categories, field) {
       return categories.reduce((total, name) => total + byCategory[name][field], 0);
     }
@@ -159,31 +170,25 @@
     const remainingPoints = sum(coreCategories, "remainingPoints");
     const unknownCoins = sum(coreCategories, "unknownCoins");
     const unknownPoints = sum(coreCategories, "unknownPoints");
-    // Completion percentages intentionally exclude extras, whose max values
-    // can't be established from the player API. Unknown Buffies yield a range.
+    // Missing ownership fields produce uncertainty ranges.
     function percentRange(acquired, missing, unknown) {
       const possible = acquired + missing + unknown;
       if (!possible) return null;
       return {min: 100 * acquired / possible, max: 100 * (acquired + unknown) / possible};
     }
 
-    // An honest category completion metric uses an actual known maximum.
-    // Power levels use their cumulative power-point requirement; gadgets and
-    // star powers use available slots; Buffies use eligible known/unknown slots.
-    // Gear/Hypercharge availability is not complete in the player API, so their
-    // completion is unavailable rather than falsely treated as 0% or 100%.
+    // Completion uses known targets; gears have no reliable maximum.
     const completionByCategory = {
       power: percentRange(byCategory.power.points, byCategory.power.remainingPoints, 0),
       gadgets: percentRange(byCategory.gadgets.coins, byCategory.gadgets.remainingCoins, 0),
       starPowers: percentRange(byCategory.starPowers.coins, byCategory.starPowers.remainingCoins, 0),
       buffies: percentRange(byCategory.buffies.points, byCategory.buffies.remainingPoints, byCategory.buffies.unknownPoints),
       gears: null,
-      hypercharges: null,
+      hypercharges: hcTarget === null ? null : percentRange(hyperchargeCount, Math.max(0,hcTarget-hyperchargeCount-warnings.hyperchargeBrawlers), Math.min(warnings.hyperchargeBrawlers,Math.max(0,hcTarget-hyperchargeCount))),
       total: null
     };
-    // "Total" is an explicitly equal-weight average of the applicable core
-    // category percentages, not a fictitious conversion of coins into points.
-    const tracked = ["power", "gadgets", "starPowers", "buffies"]
+    // Overall is an equal-weight average of measurable categories.
+    const tracked = coreCategories
       .map(key => completionByCategory[key]).filter(Boolean);
     if (tracked.length) {
       completionByCategory.total = {
@@ -199,6 +204,14 @@
       eligibleBuffieBrawlers: buffieEligible,
       reportedBuffieSlots,
       categories: byCategory,
+      units: {
+        power:{value:byCategory.power.points,target:byCategory.power.points+byCategory.power.remainingPoints},
+        gadgets:{value:byCategory.gadgets.coins/PRICES.gadget,target:(byCategory.gadgets.coins+byCategory.gadgets.remainingCoins)/PRICES.gadget},
+        starPowers:{value:byCategory.starPowers.coins/PRICES.starPower,target:(byCategory.starPowers.coins+byCategory.starPowers.remainingCoins)/PRICES.starPower},
+        buffies:{value:byCategory.buffies.points/PRICES.buffiePoints,target:(byCategory.buffies.points+byCategory.buffies.remainingPoints+byCategory.buffies.unknownPoints)/PRICES.buffiePoints},
+        gears:{value:gearCount,target:null},
+        hypercharges:{value:hyperchargeCount,target:hcTarget}
+      },
       completionByCategory,
       acquired: {coins: coreCoins + extraCoins, points: corePoints},
       coreAcquired: {coins: coreCoins, points: corePoints},

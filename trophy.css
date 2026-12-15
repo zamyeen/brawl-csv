@@ -84,3 +84,9 @@
  .daily-history-selected button { grid-column:2; justify-self:start; }
  .daily-history-selected-copy { grid-template-columns:1fr; }
 }
+
+.dashboard-disclosure { margin:16px 0 0; padding:12px; border:1px solid var(--border); border-radius:12px; }
+.dashboard-disclosure > summary { cursor:pointer; color:var(--text); font-weight:750; }
+.dashboard-disclosure[open] > summary { margin-bottom:12px; }
+#resourceHistoryChart>div,#compareTrendChart>div { margin:12px 0 20px; }
+.daily-history-chart-wrap { overflow:visible; }

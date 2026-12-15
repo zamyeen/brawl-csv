@@ -14,7 +14,7 @@
   const chartWrap = $("dailyHistoryChartWrap");
   const selectedInfo = $("dailyHistorySelected");
   const selectedClear = $("dailyHistorySelectedClear");
-  let activePlayer = null, activeTag = "", requestId = 0, nextColor = 0, pinned = null;
+  let activePlayer = null, activeTag = "", requestId = 0, nextColor = 0, pinned = null, liveAt = 0;
   const histories = new Map(), colors = new Map();
   let selectedTags = new Set();
 
@@ -66,10 +66,9 @@
     const width = tooltip.offsetWidth, height = tooltip.offsetHeight;
     const maxX = Math.max(8,wrapRect.width - width - 8);
     const x = Math.max(8,Math.min(maxX,anchorX - width / 2));
-    let y = anchorY - height - 14;
-    if (y < 8) y = Math.min(wrapRect.height - height - 8,anchorY + 18);
+    const y = anchorY - height - 14;
     tooltip.style.left = x + "px";
-    tooltip.style.top = Math.max(8,y) + "px";
+    tooltip.style.top = y + "px";
   }
   function hideTooltip() { if (tooltip) tooltip.hidden = true; }
   function make(tag,attrs,text,parent=chart) {
@@ -81,7 +80,7 @@
   }
   function pinnedText(item) {
     if (item.type === "edge") {
-      const period = item.days === 1 ? "Daily change" : "Change over " + item.days + " days";
+      const period = item.live ? "Change since last snapshot" : item.days === 1 ? "Daily change" : "Change over " + item.days + " days";
       return item.name+" · "+item.fromDate+" → "+item.toDate+" · "+period+": "+
         (item.delta>0?"+":"")+nf.format(item.delta)+" trophies · "+
         nf.format(item.fromValue)+" → "+nf.format(item.toValue);
@@ -109,43 +108,27 @@
     node.setAttribute("aria-label",text);
     const title = document.createElementNS("http://www.w3.org/2000/svg","title");
     title.textContent = text;
-    node.append(title);
+    // Custom tooltip avoids a duplicate native tooltip.
     node.addEventListener("mouseenter",event => setTooltip(node,text,event));
     node.addEventListener("mousemove",event => setTooltip(node,text,event));
     node.addEventListener("mouseleave",hideTooltip);
     node.addEventListener("focus",event => setTooltip(node,text,event));
     node.addEventListener("blur",hideTooltip);
     node.addEventListener("click",event => { event.stopPropagation(); pinItem(item); });
+    node.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();pinItem(item);}});
   }
   function seriesFor(entry,key) {
-    return entry.snapshots.map(snapshot => {
-      if (key === "total") {
-        const value = Number(snapshot.trophies);
-        return Number.isFinite(value) ? {date:snapshot.date,value} : null;
-      }
-      const brawler = Array.isArray(snapshot.brawlers)
-        ? snapshot.brawlers.find(item => String(item.id) === key) : null;
-      const value = brawler ? Number(brawler.trophies) : NaN;
-      return Number.isFinite(value) ? {date:snapshot.date,value} : null;
-    }).filter(Boolean).map(point => ({
-      ...point,time:Date.parse(point.date + "T12:00:00.000Z")
-    })).filter(point => Number.isFinite(point.time));
+    const points=entry.snapshots.flatMap(snapshot=>{
+      const value=snapshot.trophies,actual=Date.parse(snapshot.captured_at);
+      const time=Number.isFinite(actual)?actual:Date.parse(snapshot.date+"T12:00:00.000Z");
+      return value!==null&&value!==undefined&&Number.isFinite(Number(value))&&Number.isFinite(time)?[{date:snapshot.date,time,value:Number(value),label:snapshot.date+" · "+new Date(time).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}]:[];
+    }).sort((a,b)=>a.time-b.time);
+    if(entry.tag===activeTag&&activePlayer&&Number.isFinite(activePlayer.trophies)&&liveAt>(points.at(-1)?.time||0)){
+      points.push({date:new Date(liveAt).toISOString().slice(0,10),time:liveAt,value:activePlayer.trophies,live:true,label:"Current · "+new Date(liveAt).toLocaleString()});
+    }
+    return points;
   }
-  function updateBrawlerOptions() {
-    const current = select.value || "total";
-    const brawlers = new Map();
-    selectedTags.forEach(tag => {
-      const entry = histories.get(tag);
-      (entry?.snapshots || []).forEach(snapshot => {
-        (Array.isArray(snapshot.brawlers) ? snapshot.brawlers : []).forEach(brawler => {
-          if (brawler.id !== undefined) brawlers.set(String(brawler.id),String(brawler.name || brawler.id));
-        });
-      });
-    });
-    select.replaceChildren(new Option("Account total","total"));
-    [...brawlers.entries()].sort((a,b) => a[1].localeCompare(b[1])).forEach(([id,name]) => select.add(new Option(name,id)));
-    select.value = current === "total" || brawlers.has(current) ? current : "total";
-  }
+  function updateBrawlerOptions() { select.value="total"; }
   function updateProfileSummary() {
     if (!profileSummary) return;
     const chosen = profileCatalog().filter(profile => selectedTags.has(profile.tag));
@@ -275,7 +258,7 @@
       const coords = item.points.map(point => ({...point,x:x(point.time),y:y(point.value)}));
       for (let i=1;i<coords.length;i++) {
         const from=coords[i-1],to=coords[i];
-        const selectionKey="edge:"+item.tag+":"+key+":"+from.date+":"+to.date;
+        const selectionKey="edge:"+item.tag+":"+key+":"+from.time+":"+to.time;
         const selected=!!pinned && pinned.key===selectionKey;
         if (selected) pinnedStillVisible = true;
         make("line",{x1:from.x,y1:from.y,x2:to.x,y2:to.y,stroke:item.color,
@@ -285,20 +268,22 @@
         const hit=make("line",{x1:from.x,y1:from.y,x2:to.x,y2:to.y,stroke:"transparent",
           "stroke-width":18,"stroke-linecap":"round","pointer-events":"stroke",class:"daily-history-hit"});
         bindInteractive(hit,{key:selectionKey,type:"edge",tag:item.tag,name:item.name,color:item.color,
-          fromDate:from.date,toDate:to.date,fromValue:from.value,toValue:to.value,delta,days});
+          fromDate:from.label,toDate:to.label,fromValue:from.value,toValue:to.value,delta,days,live:to.live});
       }
 
-      coords.forEach(point => {
-        const selectionKey="point:"+item.tag+":"+key+":"+point.date;
+      coords.forEach((point,index) => {
+        const selectionKey="point:"+item.tag+":"+key+":"+point.time;
         const selected=!!pinned && pinned.key===selectionKey;
         if (selected) pinnedStillVisible = true;
-        make("circle",{cx:point.x,cy:point.y,r:selected?5.5:3.8,
-          fill:selected?"#0d1427":item.color,stroke:item.color,
-          "stroke-width":selected?3:1.5,
+        make("circle",{cx:point.x,cy:point.y,r:selected||point.live?5.5:3.8,
+          fill:selected||point.live?"#0d1427":item.color,stroke:item.color,
+          "stroke-width":selected||point.live?3:1.5,
           class:"daily-history-node"+(selected?" daily-history-selected-node":"")});
-        const hit=make("circle",{cx:point.x,cy:point.y,r:9,fill:"transparent","pointer-events":"all",class:"daily-history-hit"});
+        const distance=Math.min(...[coords[index-1],coords[index+1]].filter(Boolean).map(p=>Math.hypot(p.x-point.x,p.y-point.y)));
+        const hitRadius=Math.min(9,Math.max(2,distance/3));
+        const hit=make("circle",{cx:point.x,cy:point.y,r:hitRadius,fill:"transparent","pointer-events":"all",class:"daily-history-hit"});
         bindInteractive(hit,{key:selectionKey,type:"point",tag:item.tag,name:item.name,color:item.color,
-          date:point.date,value:point.value});
+          date:point.label,value:point.value});
       });
     });
 
@@ -307,13 +292,13 @@
     const firstDate = new Date(minT).toISOString().slice(0,10), lastDate = new Date(maxT).toISOString().slice(0,10);
     make("text",{x:left,y:247,fill:"#a9bad6","font-size":12},firstDate);
     if (maxT !== minT) make("text",{x:right,y:247,fill:"#a9bad6","text-anchor":"end","font-size":12},lastDate);
-    const totalPoints = series.reduce((sum,item) => sum + item.points.length,0);
+    const totalPoints = series.reduce((sum,item) => sum + item.points.filter(p=>!p.live).length,0);
     label.textContent = series.length+" profile"+(series.length===1?"":"s")+" · "+
-      totalPoints+" daily snapshot"+(totalPoints===1?"":"s")+" · "+firstDate+" to "+lastDate;
+      totalPoints+" daily snapshot"+(totalPoints===1?"":"s")+" · "+firstDate+" to "+lastDate+(series.some(t=>t.points.some(p=>p.live))?" · outlined circle = current loaded account":"");
   }
   async function load(event) {
     const player = event.detail;
-    activePlayer = player; activeTag = normalizeTag(player.tag);
+    activePlayer = player; activeTag = normalizeTag(player.tag); liveAt=Date.now();
     const attempt = ++requestId;
     pinned = null; selectedTags = new Set([activeTag]);
     renderProfileOptions(); chart.replaceChildren(); renderPinned();

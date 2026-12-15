@@ -22,6 +22,7 @@ function resourceForAccount(account) {
         unknownPoints: result.categories[key].unknownPoints
       }
     ])),
+    units: result.units,
     completion: result.completionByCategory
   };
 }
