@@ -70,13 +70,14 @@
   let previousComparison=null;
   function drawTrend(){
     if(!previousComparison)return;
-    const {a,b,scope}=previousComparison;
+    const {a,b,scope,cloudTracks}=previousComparison;
     const category=$("compareTrendCategory").value,view=$("compareTrendResource").value;
-    window.BrawlTrendChart.drawProgress($("compareTrendChart"),[
+    const tracks=cloudTracks||[
       {name:a.name||a.tag,history:history.list(localStorage,a.tag,scope)},
       {name:b.name||b.tag,history:history.list(localStorage,b.tag,scope)}
-    ],{category,view});
-    $("compareTrendHint").textContent="Browser checkpoints for both profiles. Select a point or edge for exact values; missing historical metrics are not assumed zero.";
+    ];
+    window.BrawlTrendChart.drawProgress($("compareTrendChart"),tracks,{category,view});
+    $("compareTrendHint").textContent=(cloudTracks?"Daily cloud checkpoints for both profiles; current roster and prices. ":"Browser checkpoints for both profiles. ")+"Select a point or edge for exact values; missing metrics are not assumed zero.";
   }
   function drawComparison(){
     if(!previousComparison)return;
@@ -89,8 +90,8 @@
       : "Grouped bars show each account's collected "+(metric==="coins"?"coin":"power-point")+
         " equivalent value by category and overall. Unreported API resources remain excluded.";
   }
-  function renderComparison(a,b,resultA,resultB,scope) {
-    previousComparison={a,b,resultA,resultB,scope};
+  function renderComparison(a,b,resultA,resultB,scope,cloudTracks) {
+    previousComparison={a,b,resultA,resultB,scope,cloudTracks};
     drawComparison();
     drawTrend();
     $("compareResults").hidden=false;
@@ -172,7 +173,20 @@
       } catch(error) {
         $("compareStatus").textContent="Could not save progress history: "+error.message;
       }
-      renderComparison(a,b,ra,rb,scope);
+      let cloudTracks=null;
+      if(scope==="owned"){
+        try{
+          const tracks=await Promise.all([a,b].map(async p=>{
+            const response=await fetch("/api/daily-history?tag="+encodeURIComponent(p.tag),{signal:controller.signal});
+            if(!response.ok)throw Error("Cloud history unavailable");
+            const data=await response.json();
+            return {name:p.name||p.tag,history:window.BrawlCloudResourceHistory.toSeries(data.snapshots,roster,calc)};
+          }));
+          if(tracks.every(t=>t.history.length))cloudTracks=tracks;
+        }catch{}
+      }
+      if(mySeq!==sequence)return;
+      renderComparison(a,b,ra,rb,scope,cloudTracks);
       $("compareStatus").textContent="Comparison loaded. Select different profiles and compare again to refresh.";
     }catch(error){
       if(error.name!=="AbortError"&&mySeq===sequence){
