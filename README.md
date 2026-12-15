@@ -220,3 +220,12 @@ Both sources support the existing **Category** selector (Total, Power, Gadgets, 
 - The current history endpoint returns up to 366 days; older database records are retained but won't appear in the graphs until pagination/range selection is added.
 
 The shared history-data conversion is in `cloud-resource-history.js` and is tested with `node --test tests/cloud-resource-history.test.js`.
+
+
+## Cloud-first history dashboard
+
+- Account trophy history uses saved cloud checkpoints plus an outlined temporary current-account point from the most recently loaded profile. It is not a saved cloud row; reloading after the next successful daily capture replaces the temporary endpoint with the new checkpoint plus the latest live point. The existing 08:00 UTC cron is unchanged.
+- Individual brawler trophy history and Compare trophy stages use the full archived player JSON. Existing browser trophy history remains readable as a fallback when no cloud checkpoints are available. Manual trophy saving/import controls are no longer exposed.
+- Progress history is a separate section. Total progress has separate coin and power-point equivalent charts; Power levels shows cumulative power points, other categories show collected item counts, and Completion shows the confirmed percentage. Click points/segments to pin values or interval changes. Compare resource stages uses the selected history source.
+- Hypercharge completion targets one Hypercharge per brawler in the current full roster. Missing ownership flags yield uncertainty; an unavailable catalog yields no claimed percentage. Cloud history is recalculated with today's roster and price assumptions, not historical catalogs. Gear completion remains unavailable.
+- Sidebar navigation links to the main dashboard sections. Resource browser backup tools remain available in a collapsed panel.
