@@ -166,7 +166,7 @@
       const scope=$("compareScope").value;
       const [a,b,roster]=await Promise.all([
         loadPlayer(aTag,controller.signal),loadPlayer(bTag,controller.signal),
-        scope==="all"?loadRoster(controller.signal):Promise.resolve(null)
+        loadRoster(controller.signal).catch(error=>{if(scope==="all")throw error;return null;})
       ]);
       if(mySeq!==sequence)return;
       const ra=calc.calculate(a,roster,scope),rb=calc.calculate(b,roster,scope);
