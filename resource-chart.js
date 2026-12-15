@@ -165,7 +165,11 @@
         }
         const barWidth=Math.max(0,n/max*usable);
         const rect=append(svg,"rect",{x:barX,y,width:barWidth,height:16,rx:3,fill:color});
-        rect.append(node(svg.ownerDocument,"title",{},(j===0?names[0]:names[1])+": "+short(n)+" — "+label));
+        const text=(j===0?names[0]:names[1])+": "+short(n)+" — "+label;
+        rect.append(node(svg.ownerDocument,"title",{},text));
+        rect.setAttribute("tabindex","0");rect.setAttribute("aria-label",text);rect.style.cursor="pointer";
+        const choose=()=>{svg.querySelectorAll("rect[data-picked]").forEach(r=>{r.removeAttribute("data-picked");r.removeAttribute("stroke");});rect.setAttribute("data-picked","true");rect.setAttribute("stroke","#fff");rect.setAttribute("stroke-width","2");const detail=svg.nextElementSibling;if(detail)detail.textContent=text;};
+        rect.addEventListener("click",choose);rect.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});
         append(svg,"text",{x:Math.min(865,barX+barWidth+7),y:y+12,fill:color,"font-size":12},short(n));
       });
     });
