@@ -8,7 +8,7 @@
   const chart = window.BrawlResourceChart;
   let player = null;
   let roster = null;
-  let rosterPromise = null;
+  let rosterPromise = null, rosterSettled = false;
   let lastResult = null;
   let lastRequestedScope = null;
   let lastRecordedTag = null;
@@ -98,7 +98,7 @@
     for(const [key,label] of [
       ["power","Power levels"],["gadgets","Gadgets"],["starPowers","Star powers"],
       ["buffies","Buffies"],["gears","Gears"],["hypercharges","Hypercharges"],
-      ["total","Overall (core average)"]
+      ["total","Overall (measurable average)"]
     ]){
       const range=result.completionByCategory?.[key]||null;
       const tile=document.createElement("div");tile.className="category-completion-tile";
@@ -174,7 +174,7 @@
     messages.push("Hypercharge completion targets one per brawler in the current full roster when available. Gears have no reliable maximum. Unlock costs, unspent balances and free-reward history are excluded.");
     $("resourceNotes").textContent = messages.join(" ");
 
-    if (record && (mode === "owned" || result.mode === "all")) {
+    if (record && rosterSettled && (mode === "owned" || result.mode === "all")) {
       try {saveSnapshot(result);} catch(error) { $("resourceHistoryStatus").textContent = "Could not save resource history: " + error.message; }
     }
     displayHistory(result);
@@ -191,6 +191,7 @@
       } catch {
         roster = null;
       }
+      rosterSettled=true;
       if (player) render(true);
     })();
     return rosterPromise;
@@ -261,10 +262,7 @@
     cloudError = "";
     $("resourceSaveSnapshot").disabled=false;
     $("resourceHistoryStatus").textContent="";
-    render(true);
-    loadRoster().then(() => {
-      // After catalogue load, record the complete-roster snapshot only if selected.
-      if (player && $("resourceScope").value === "all" && roster) render(true);
-    });
+    render(rosterSettled);
+    loadRoster();
   });
 })();
