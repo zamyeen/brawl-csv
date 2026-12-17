@@ -63,7 +63,7 @@
    const left=core.endpoint(a,metric.get),right=core.endpoint(b,metric.get);
    return {...metric,a:left,b:right,difference:core.difference(left.delta,right.delta)};
  }
- function cardSummary(root,names,a,b,metric){
+ function cardSummary(root,names,a,b,metric,extra=null){
    root.replaceChildren();
    [a,b].forEach((rows,i)=>{
      const d=core.endpoint(rows,metric.get),card=node("div",undefined,"trophy-stat stage-pair-summary-card");
@@ -71,6 +71,7 @@
      card.append(node("span",names[i],"stage-pair-profile"),node("strong",signed(d.delta)+" "+metric.unit),node("span",fmt(d.before)+" → "+fmt(d.after),"feature-muted"),
        node("span",stamp(rows[0])+" → "+stamp(rows.at(-1)),"feature-muted"),
        node("span",fmt((rows.at(-1).at-rows[0].at)/core.DAY)+" days between captures","feature-muted"));
+     if(extra){const e=core.endpoint(rows,extra.get);card.append(node("strong",signed(e.delta)+" "+extra.unit),node("span",fmt(e.before)+" → "+fmt(e.after),"feature-muted"));}
      root.append(card);
    });
  }
@@ -169,12 +170,13 @@
      const opts=[["","Choose profile"],...list.map(p=>[p.tag,p.name+" · "+p.tag])];
      setOptions(a,opts,oldA||active?.tag||list[0]?.tag||"");
      setOptions(b,opts,oldB&&oldB!==a.value?oldB:list.find(p=>p.tag!==a.value)?.tag||"");
-     if(pair&&(pair.tags[0]!==a.value||pair.tags[1]!==b.value))invalidate();
+     if(pair&&(pair.tags[0]!==a.value||pair.tags[1]!==b.value)||loading&&(oldA!==a.value||oldB!==b.value))invalidate();
      syncButton();
    }
    function syncButton(){
      const a=get("A").value,b=get("B").value;get("Load").disabled=loading||!a||!b||a===b;
      if(!loading&&(!a||!b||a===b))get("Status").textContent="Choose two different saved profiles.";
+     else if(!loading&&!pair&&!get("Status").textContent)get("Status").textContent="Load checkpoints for the selected profiles.";
    }
    function invalidate(){
      sequence++;controller?.abort();loading=false;pair=null;results.hidden=true;
@@ -210,8 +212,8 @@
      const {a,b,elapsed}=selection,names=pair.names;results.hidden=false;
      get("Status").textContent=pair.rows.map((r,i)=>names[i]+": "+r.length+" daily checkpoints").join(" · ");
      get("Period").textContent=(elapsed?"Independent windows aligned at day 0; durations may differ. ":"Shared UTC checkpoint dates; capture times can differ slightly. ")+"Only recorded observations are plotted. Missing values are not treated as zero."+
-       (isTrophy?"":" Resources are confirmed upgrade-equivalent values under current valuation rules.");
-     cardSummary(get("Summary"),names,a,b,isTrophy?accountMetric:resourceMetrics[0]);
+       (isTrophy?"":" Resources are confirmed upgrade-equivalent values under current valuation rules. Incomplete ownership data can affect the measured changes.");
+     cardSummary(get("Summary"),names,a,b,isTrophy?accountMetric:resourceMetrics[0],isTrophy?null:resourceMetrics[1]);
      if(isTrophy){
        const rows=core.brawlerRows(a,b,trophies.brawlerKey,metadata);
        const filtered=core.filterBrawlers(rows,{changed:get("Changed").checked,cls:get("Class").value,search:get("Search").value});
