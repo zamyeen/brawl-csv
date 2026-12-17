@@ -203,6 +203,7 @@
         </details>
         <details class="dashboard-disclosure" id="trophyStageSection">
           <summary>Compare trophy stages</summary>
+          <div id="trophyPairComparison"></div><div id="trophySingleStage">
           <p class="feature-muted">Select two captured checkpoints to inspect account and individual brawler trophy changes.</p>
         <div class="trophy-stage-selectors">
           <div>
@@ -235,6 +236,7 @@
               <tbody id="trophyDifferenceRows"></tbody>
             </table>
           </div>
+        </div>
         </div>
         </details>
       </section>
@@ -350,7 +352,7 @@
           <p id="resourceChartHint" class="feature-muted">Select a point or edge to inspect the exact value, target and change.</p>
           <div id="resourceHistoryChart"></div>
           <ul id="resourceHistoryList" class="resource-history-list" hidden></ul>
-          <details class="dashboard-disclosure" id="resourceStageSection"><summary>Compare resource stages</summary><p class="feature-muted">Choose two dates to see the net change in resources invested and collected upgrades.</p><div class="trophy-stage-selectors"><div><label for="resourceEarlierStage">EARLIER STAGE</label><select id="resourceEarlierStage"></select></div><div><label for="resourceLaterStage">LATER STAGE</label><select id="resourceLaterStage"></select></div></div><div id="resourceStageResults" hidden class="resource-table-wrap"><table class="resource-table"><thead><tr><th>Metric</th><th>Earlier</th><th>Later</th><th>Net change</th></tr></thead><tbody id="resourceStageRows"></tbody></table></div></details>
+          <details class="dashboard-disclosure" id="resourceStageSection"><summary>Compare resource stages</summary><div id="resourcePairComparison"></div><div id="resourceSingleStage"><p class="feature-muted">Choose two dates to see the net change in resources invested and collected upgrades.</p><div class="trophy-stage-selectors"><div><label for="resourceEarlierStage">EARLIER STAGE</label><select id="resourceEarlierStage"></select></div><div><label for="resourceLaterStage">LATER STAGE</label><select id="resourceLaterStage"></select></div></div><div id="resourceStageResults" hidden class="resource-table-wrap"><table class="resource-table"><thead><tr><th>Metric</th><th>Earlier</th><th>Later</th><th>Net change</th></tr></thead><tbody id="resourceStageRows"></tbody></table></div></div></details>
         </div>
       </section>
 
@@ -713,5 +715,7 @@
 <script src="/compare-ui.js" defer></script>
 <script src="/features.js" defer></script>
 <script src="/daily-history-ui.js" defer></script>
+<script src="/stage-comparison.js" defer></script>
+<script src="/stage-comparison-ui.js" defer></script>
 </body>
 </html>
